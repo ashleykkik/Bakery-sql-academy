@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Bakery SQL Academy</title>
+<meta name="claude:search" content="Bakery SQL Academy is an interactive SQL course that runs a real SQLite database in the browser. Learners solve a bakery mystery across 12 levels, from SELECT to JOINs, GROUP BY, CASE WHEN and subqueries, with hints, feedback and progress tracking. Warm bakery theme; similar to SQL Murder Mystery.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{--bg:#fff7ec;--card:#ffffff;--ink:#3b2418;--mute:#7a5c4a;--brand:#c2410c;--brand2:#f59e0b;--line:#f0dcc4;--ok:#15803d;--okbg:#dcfce7;--warn:#92400e;--warnbg:#fef3c7;--err:#b91c1c;--errbg:#fee2e2;--code:#2d1a10;--codeink:#ffe8cc;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#1d130d;--card:#2a1c13;--ink:#fbeedd;--mute:#c9a88e;--brand:#fb923c;--brand2:#fbbf24;--line:#4a3322;--ok:#86efac;--okbg:#14351f;--warn:#fcd34d;--warnbg:#3b2a0c;--err:#fca5a5;--errbg:#3f1515;--code:#150d08;--codeink:#ffe8cc}}
+:root[data-theme="dark"]{--bg:#1d130d;--card:#2a1c13;--ink:#fbeedd;--mute:#c9a88e;--brand:#fb923c;--brand2:#fbbf24;--line:#4a3322;--ok:#86efac;--okbg:#14351f;--warn:#fcd34d;--warnbg:#3b2a0c;--err:#fca5a5;--errbg:#3f1515;--code:#150d08;--codeink:#ffe8cc}
+*{box-sizing:border-box}html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.wrap{max-width:1100px;margin:0 auto;padding:14px}
+h1{font:700 1.5rem Georgia,serif;margin:0}h2{font-size:1.05rem;margin:0 0 6px}
+.top{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:10px}
+.bar{flex:1;min-width:140px;height:12px;background:var(--line);border-radius:9px;overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--brand2),var(--brand));transition:width .5s}
+.pct{font-weight:600;color:var(--mute);font-size:.9rem}
+nav{display:flex;gap:6px;overflow-x:auto;padding:4px 0 10px;align-items:center}
+.stg{font-size:.7rem;color:var(--mute);text-transform:uppercase;letter-spacing:.05em;margin:0 2px 0 8px;white-space:nowrap}
+.chip{flex:none;width:38px;height:38px;border-radius:50%;border:2px solid var(--line);background:var(--card);color:var(--ink);font-weight:700;cursor:pointer}
+.chip.cur{border-color:var(--brand);background:var(--brand);color:#fff}.chip.done{background:var(--okbg);border-color:var(--ok);color:var(--ok)}.chip.cur.done{background:var(--ok);color:#fff}.chip:disabled{opacity:.4;cursor:not-allowed}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:14px}
+@media (max-width:820px){.grid{grid-template-columns:1fr}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:14px}
+.tag{display:inline-block;font-size:.72rem;font-weight:700;color:#fff;background:var(--brand);border-radius:99px;padding:2px 10px;margin-bottom:6px}
+.mission{background:var(--warnbg);color:var(--warn);border-radius:10px;padding:10px;margin:10px 0;font-weight:600}
+code{background:var(--line);padding:1px 5px;border-radius:5px;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.9em}
+textarea{width:100%;min-height:130px;resize:vertical;background:var(--code);color:var(--codeink);border:2px solid var(--line);border-radius:10px;padding:10px;font:15px/1.5 ui-monospace,Menlo,Consolas,monospace}
+textarea:focus{outline:none;border-color:var(--brand2)}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+button.b{border:0;border-radius:10px;padding:9px 14px;font-weight:700;cursor:pointer;background:var(--line);color:var(--ink)}
+button.run{background:var(--brand);color:#fff}button.b:disabled{opacity:.45;cursor:not-allowed}
+button.pv{border:1px dashed var(--brand);background:transparent;color:var(--brand);border-radius:8px;padding:5px 9px;font-weight:600;cursor:pointer;margin:0 4px 4px 0}
+.fb{border-radius:10px;padding:10px;margin-top:10px;display:none}
+.fb.ok{display:block;background:var(--okbg);color:var(--ok)}.fb.warn{display:block;background:var(--warnbg);color:var(--warn)}.fb.err{display:block;background:var(--errbg);color:var(--err)}
+.hint{display:none;margin-top:10px;border-left:4px solid var(--brand2);padding:8px 10px;background:var(--bg);border-radius:6px}
+.hint pre{margin:6px 0 0;white-space:pre-wrap;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.9rem}
+.res{overflow-x:auto;margin-top:10px}.res table{border-collapse:collapse;width:100%;font-size:.88rem}
+.res th{background:var(--brand);color:#fff;text-align:left;padding:6px 9px;position:sticky;top:0}.res td{padding:5px 9px;border-bottom:1px solid var(--line);white-space:nowrap}
+.lbl{font-size:.8rem;color:var(--mute);margin-top:10px}
+.sch div{font-size:.86rem;margin-bottom:8px}.sch b{color:var(--brand)}
+.ban{border-radius:14px;padding:14px;margin-bottom:12px;text-align:center;font-weight:700;animation:pop .5s}
+.ban.case{background:linear-gradient(135deg,#fde68a,#fdba74);color:#5b2a0a}.ban.cert{background:linear-gradient(135deg,#86efac,#fcd34d);color:#14301c;border:3px double #14301c;font:700 1.15rem Georgia,serif}
+@keyframes pop{from{transform:scale(.92);opacity:0}to{transform:scale(1);opacity:1}}
+.link{background:none;border:0;color:var(--mute);text-decoration:underline;cursor:pointer;font-size:.8rem;padding:0}
+</style>
+</head>
+<body>
+<div class="wrap">
+<div class="top"><h1>🧁 Bakery SQL Academy</h1><div class="bar"><i id="fill"></i></div><span class="pct" id="pct">0/12</span></div>
+<nav id="nav" aria-label="Levels"></nav>
+<div id="ban"></div>
+<div class="grid">
+<div>
+<div class="card" id="lvl"></div>
+<div class="card">
+<label for="ed" class="lbl" style="margin:0 0 6px;display:block">Your SQL <span style="opacity:.7">(Ctrl+Enter or Cmd+Enter to run)</span></label>
+<textarea id="ed" spellcheck="false" autocapitalize="off" autocomplete="off" placeholder="-- Type your SQL here, then press Run"></textarea>
+<div class="row"><button class="b run" id="run">▶ Run query</button><button class="b" id="h1">💡 Nudge</button><button class="b" id="h2" disabled>🧩 Blueprint</button><button class="b" id="h3" disabled>🔓 Reveal answer</button></div>
+<div class="hint" id="hint"></div>
+<div class="fb" id="fb"></div>
+<div class="lbl" id="rl"></div>
+<div class="res" id="res"></div>
+</div>
+</div>
+<aside>
+<div class="card sch"><h2>📋 Schema cheat-sheet</h2>
+<div><b>cakes</b><br>cake_id, cake_name, baker, status, batch_time</div>
+<div><b>ingredients</b><br>ingredient_id, cake_id, ingredient_name, supplier</div>
+<div><b>sales</b><br>sale_id, cake_id, amount_kes, payment_method, sale_date</div>
+<div class="lbl">One-click previews:</div>
+<button class="pv" data-t="cakes">View cakes</button><button class="pv" data-t="ingredients">View ingredients</button><button class="pv" data-t="sales">View sales</button>
+<div class="lbl">Status values: <code>'ruined'</code>, <code>'perfect'</code><br>Payments: <code>'M-Pesa'</code>, <code>'Card'</code>, <code>'Cash'</code></div>
+</div>
+<div class="card"><button class="link" id="reset">Reset my progress</button> · <button class="link" id="theme">Toggle dark mode</button></div>
+</aside>
+</div>
+</div>
+<script>
+var SEED="CREATE TABLE cakes(cake_id INTEGER PRIMARY KEY,cake_name TEXT,baker TEXT,status TEXT,batch_time TEXT);"+
+"INSERT INTO cakes VALUES(101,'Chocolate Fudge','Leo','ruined','06:00'),(102,'Vanilla Bean','Maya','perfect','06:30'),(103,'Red Velvet','Maya','ruined','07:00'),(104,'Lemon Drizzle','Sam','ruined','07:15'),(105,'Carrot Cake','Leo','perfect','07:30'),(106,'Black Forest','Sam','perfect','08:00'),(107,'Banana Bread','Leo','perfect','08:15'),(108,'Coffee Cake','Maya','perfect','08:45'),(109,'Marble Cake','Sam','perfect','09:00'),(110,'Coconut Cake','Leo','perfect','09:30');"+
+"CREATE TABLE ingredients(ingredient_id INTEGER PRIMARY KEY,cake_id INTEGER,ingredient_name TEXT,supplier TEXT);"+
+"INSERT INTO ingredients VALUES(1,101,'Flour','GoldGrain Mills'),(2,101,'Baking Powder','SweetSupply Co.'),(3,101,'Eggs','FarmFresh Dairy'),(4,103,'Flour','GoldGrain Mills'),(5,103,'Baking Powder','SweetSupply Co.'),(6,103,'Butter','FarmFresh Dairy'),(7,104,'Flour','GoldGrain Mills'),(8,104,'Baking Powder','SweetSupply Co.'),(9,104,'Sugar','SweetSupply Co.'),(10,102,'Flour','GoldGrain Mills'),(11,102,'Baking Powder','GoldGrain Mills'),(12,102,'Eggs','FarmFresh Dairy'),(13,105,'Flour','GoldGrain Mills'),(14,105,'Baking Powder','GoldGrain Mills'),(15,106,'Eggs','FarmFresh Dairy'),(16,106,'Flour','GoldGrain Mills'),(17,107,'Butter','FarmFresh Dairy');"+
+"CREATE TABLE sales(sale_id INTEGER PRIMARY KEY,cake_id INTEGER,amount_kes INTEGER,payment_method TEXT,sale_date TEXT);"+
+"INSERT INTO sales VALUES(1,101,1200,'M-Pesa','2026-11-02'),(2,102,1500,'Card','2026-11-02'),(3,103,950,'Cash','2026-11-03'),(4,104,1800,'M-Pesa','2026-11-03'),(5,105,2400,'M-Pesa','2026-11-04'),(6,106,2800,'Card','2026-11-04'),(7,107,600,'Cash','2026-11-05'),(8,102,1500,'M-Pesa','2026-11-05'),(9,105,2400,'Card','2026-11-06'),(10,106,3200,'M-Pesa','2026-11-06'),(11,108,700,'Cash','2026-11-07'),(12,109,1100,'M-Pesa','2026-11-07');";
+
+var STAGES=["Quick Wins","Kitchen Detective","Relational Mastery","Fintech Boss Levels"];
+var L=[
+{s:0,t:"SELECT *",lesson:"A table is a spreadsheet with rows and columns. `SELECT *` means “show me every column”, and `FROM` names the table. Think of it as opening the bakery’s cake ledger.",mission:"The head baker wants to see the whole cakes ledger. Show every column and row from cakes.",ans:"SELECT * FROM cakes",nudge:"Use the star * for “all columns”, then name the table after FROM.",bp:"SELECT ___ FROM ___;"},
+{s:0,t:"Pick columns",lesson:"Instead of the star, list the columns you want, separated by commas. Less clutter, faster answers.",mission:"A quick roll call: show only the cake_name and baker for every cake.",ans:"SELECT cake_name, baker FROM cakes",nudge:"Replace * with the two column names, separated by a comma.",bp:"SELECT ___, ___ FROM cakes;"},
+{s:0,t:"WHERE + text",lesson:"`WHERE` keeps only the rows that match a condition. Text values must be wrapped in single quotes, like `'ruined'`.",mission:"Something smells off. Show every column for cakes whose status is ruined.",ans:"SELECT * FROM cakes WHERE status = 'ruined'",nudge:"Add a WHERE after the table name that compares the status column to the text 'ruined'.",bp:"SELECT * FROM cakes WHERE ___ = '___';",more:"Your query ran, but it returned more rows than expected — did you forget the WHERE status = 'ruined' filter?",less:"Fewer rows than expected. Check your spelling: the text must be exactly 'ruined' inside single quotes."},
+{s:0,t:"AND / IN",lesson:"`AND` makes both conditions true at once. `IN ('a','b')` is a tidy way to say “this OR that”.",mission:"Which ruined cakes were baked by Leo or Maya? Show cake_name and baker.",ans:"SELECT cake_name, baker FROM cakes WHERE status = 'ruined' AND baker IN ('Leo','Maya')",nudge:"You need two filters joined by AND: status is ruined, and baker is in a short list of names.",bp:"SELECT cake_name, baker FROM cakes WHERE status = '___' AND baker IN ('___','___');",more:"Too many rows — make sure BOTH conditions are there: status = 'ruined' AND baker IN (...)."},
+{s:1,t:"DISTINCT & ORDER BY",lesson:"`DISTINCT` removes duplicates, and `ORDER BY` sorts the results (A to Z by default, add `DESC` to flip it).",mission:"List each baker’s name only once, sorted alphabetically.",ans:"SELECT DISTINCT baker FROM cakes ORDER BY baker",ord:true,nudge:"Put DISTINCT right after SELECT, and finish with ORDER BY on the same column.",bp:"SELECT DISTINCT ___ FROM cakes ORDER BY ___;",more:"Duplicates are still in there — DISTINCT goes straight after SELECT."},
+{s:1,t:"LIKE patterns",lesson:"`LIKE` searches text patterns. The `%` sign means “anything here”, so `'%Cake%'` finds any name containing Cake.",mission:"Find every cake whose name contains the word Cake. Show just cake_name.",ans:"SELECT cake_name FROM cakes WHERE cake_name LIKE '%Cake%'",nudge:"Use LIKE with a pattern that has a % on both sides of the word.",bp:"SELECT cake_name FROM cakes WHERE cake_name LIKE '%___%';",more:"Too many matches — is your pattern exactly '%Cake%'?",less:"Too few matches — put a % on BOTH sides of the word."},
+{s:1,t:"COUNT & GROUP BY",lesson:"`COUNT(*)` counts rows. `GROUP BY` makes one bucket per value, so you get one count per bucket.",mission:"How many cakes are in each status? Show status and the count.",ans:"SELECT status, COUNT(*) FROM cakes GROUP BY status",nudge:"Select the status column plus COUNT(*), then GROUP BY status.",bp:"SELECT ___, COUNT(*) FROM cakes GROUP BY ___;"},
+{s:1,t:"HAVING",lesson:"`WHERE` filters rows before grouping; `HAVING` filters the groups after counting. It’s how you catch repeat offenders.",mission:"Which ingredient names appear 5 or more times in the ingredients log? Show ingredient_name and the count.",ans:"SELECT ingredient_name, COUNT(*) FROM ingredients GROUP BY ingredient_name HAVING COUNT(*) >= 5",nudge:"Group by ingredient_name, then add HAVING COUNT(*) with a comparison after the GROUP BY.",bp:"SELECT ingredient_name, COUNT(*) FROM ingredients GROUP BY ___ HAVING COUNT(*) >= ___;",more:"HAVING needs a threshold: COUNT(*) >= 5."},
+{s:2,t:"INNER JOIN",lesson:"A `JOIN` connects two tables through a shared column, here cake_id. `INNER JOIN` keeps only rows that match on both sides.",mission:"Prove it: join cakes and ingredients to show cake_name, baker, ingredient_name and supplier for ruined cakes that used Baking Powder.",ans:"SELECT c.cake_name, c.baker, i.ingredient_name, i.supplier FROM cakes c INNER JOIN ingredients i ON c.cake_id = i.cake_id WHERE c.status = 'ruined' AND i.ingredient_name = 'Baking Powder'",nudge:"Join cakes to ingredients ON the cake_id columns, then filter for ruined cakes and Baking Powder.",bp:"SELECT c.cake_name, c.baker, i.ingredient_name, i.supplier\nFROM cakes c INNER JOIN ingredients i ON c.___ = i.___\nWHERE c.status = '___' AND i.ingredient_name = '___';",more:"Too many rows — filter on BOTH c.status = 'ruined' AND i.ingredient_name = 'Baking Powder'."},
+{s:2,t:"LEFT JOIN",lesson:"`LEFT JOIN` keeps every row from the left table, even with no match; the missing side shows NULL. Test for it with `IS NULL`.",mission:"Which cakes have no ingredient log at all? Show cake_id and cake_name.",ans:"SELECT c.cake_id, c.cake_name FROM cakes c LEFT JOIN ingredients i ON c.cake_id = i.cake_id WHERE i.ingredient_id IS NULL",nudge:"LEFT JOIN ingredients, then keep rows where an ingredients column IS NULL.",bp:"SELECT c.cake_id, c.cake_name FROM cakes c LEFT JOIN ingredients i ON c.cake_id = i.cake_id WHERE i.___ IS NULL;",more:"Too many rows — add WHERE i.ingredient_id IS NULL so only unmatched cakes stay."},
+{s:3,t:"SUM & AVG",lesson:"`SUM` adds up numbers and `AVG` finds the mean. Combine them with `GROUP BY` for money reports, like takings per payment method.",mission:"Revenue check: for each payment_method show the total (SUM) and average (AVG) of amount_kes.",ans:"SELECT payment_method, SUM(amount_kes), AVG(amount_kes) FROM sales GROUP BY payment_method",nudge:"Select payment_method, SUM(amount_kes) and AVG(amount_kes), then GROUP BY payment_method.",bp:"SELECT payment_method, SUM(___), AVG(___) FROM sales GROUP BY ___;"},
+{s:3,t:"CASE WHEN + Subquery",lesson:"`CASE WHEN … THEN … ELSE … END` creates labels from rules. A subquery is a query inside brackets, like `(SELECT AVG(amount_kes) FROM sales)`.",mission:"Final boss: for sales ABOVE the average amount (use a subquery), show sale_id, amount_kes and a tier: 'Premium' if 2500 or more, otherwise 'Standard'.",ans:"SELECT sale_id, amount_kes, CASE WHEN amount_kes >= 2500 THEN 'Premium' ELSE 'Standard' END AS tier FROM sales WHERE amount_kes > (SELECT AVG(amount_kes) FROM sales)",nudge:"Two parts: a WHERE comparing amount_kes to a bracketed AVG subquery, and a CASE WHEN column ending with END.",bp:"SELECT sale_id, amount_kes,\n CASE WHEN amount_kes >= ___ THEN '___' ELSE '___' END AS tier\nFROM sales\nWHERE amount_kes > (SELECT AVG(___) FROM sales);",more:"Too many rows — only sales above the average belong here. Use WHERE amount_kes > (SELECT AVG(amount_kes) FROM sales)."}
+];
+
+var SQL=null,done=[],cur=0,hs=0,$=function(i){return document.getElementById(i)};
+function esc(v){return String(v==null?"NULL":v).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+function code(s){return esc(s).replace(/`([^`]+)`/g,"<code>$1</code>")}
+function load(){try{done=JSON.parse(localStorage.getItem("bsa_done")||"[]");cur=parseInt(localStorage.getItem("bsa_cur")||"0",10)||0}catch(e){done=[];cur=0}}
+function save(){try{localStorage.setItem("bsa_done",JSON.stringify(done));localStorage.setItem("bsa_cur",String(cur))}catch(e){}}
+function unlocked(i){return i===0||done.indexOf(i-1)>-1||done.indexOf(i)>-1}
+function nav(){var h="",p=-1;L.forEach(function(l,i){if(l.s!==p){h+='<span class="stg">'+(l.s+1)+'. '+STAGES[l.s]+'</span>';p=l.s}
+h+='<button class="chip'+(i===cur?" cur":"")+(done.indexOf(i)>-1?" done":"")+'" data-i="'+i+'"'+(unlocked(i)?"":" disabled")+' aria-label="Level '+(i+1)+'">'+(i+1)+'</button>'});$("nav").innerHTML=h;
+$("nav").querySelectorAll(".chip").forEach(function(b){b.onclick=function(){go(+b.dataset.i)}});
+$("fill").style.width=(done.length/12*100)+"%";$("pct").textContent=done.length+"/12 solved";
+var b="";if([0,1,2,3,4,5,6,7,8,9].every(function(i){return done.indexOf(i)>-1}))b+='<div class="ban case">🕵️ CASE SOLVED! SweetSupply Co.’s Baking Powder ruined cakes 101, 103 and 104. Stage 3 complete.</div>';
+if(done.length===12)b+='<div class="ban cert">🏆 CERTIFICATE · SQL Ops &amp; Fintech Ready<br><small style="font-weight:400">All 12 levels completed at Bakery SQL Academy</small></div>';$("ban").innerHTML=b}
+function go(i){cur=i;hs=0;save();var l=L[i];
+$("lvl").innerHTML='<span class="tag">Stage '+(l.s+1)+' · '+STAGES[l.s]+'</span><h2>Level '+(i+1)+': '+esc(l.t)+'</h2><div>'+code(l.lesson)+'</div><div class="mission">🎯 Mission: '+esc(l.mission)+'</div>';
+$("ed").value="";$("hint").style.display="none";$("fb").className="fb";$("res").innerHTML="";$("rl").textContent="";
+$("h1").disabled=false;$("h2").disabled=true;$("h3").disabled=true;nav()}
+function table(r,max){if(!r||!r.columns)return"<p class='lbl'>No rows returned.</p>";var h="<table><tr>"+r.columns.map(function(c){return"<th>"+esc(c)+"</th>"}).join("")+"</tr>";
+r.values.slice(0,max||60).forEach(function(v){h+="<tr>"+v.map(function(x){return"<td>"+esc(x)+"</td>"}).join("")+"</tr>"});return h+"</table>"}
+function exec(q){var r=SQL.exec(q);return r.length?r[r.length-1]:{columns:[],values:[]}}
+function say(c,m){var f=$("fb");f.className="fb "+c;f.innerHTML=m}
+function key(row){return row.map(function(v){return typeof v==="number"?Math.round(v):String(v)}).join("|")}
+function same(a,b){return a.every(function(x,i){var y=b[i];return typeof x==="number"&&typeof y==="number"?Math.abs(x-y)<1:String(x)===String(y)})}
+function judge(u,l){var e=exec(l.ans);
+if(u.columns.length!==e.columns.length)return{ok:false,m:"Your query ran, but it returned "+u.columns.length+" column(s) and the mission needs "+e.columns.length+". Re-read the mission to see exactly which columns to show."};
+if(u.values.length!==e.values.length){var more=u.values.length>e.values.length;return{ok:false,m:"Your query ran, but it returned "+u.values.length+" row(s) instead of "+e.values.length+". "+((more?l.more:l.less)||(more?"Looks like a filter is missing or too loose.":"A filter may be too strict, or a word is misspelled."))}}
+var a=u.values.slice(),b=e.values.slice();if(!l.ord){var f=function(x,y){return key(x)<key(y)?-1:1};a.sort(f);b.sort(f)}
+for(var i=0;i<b.length;i++)if(!same(a[i],b[i]))return{ok:false,m:l.ord?"Right rows, but the order is off — check your ORDER BY.":"Right shape, but some values differ. Compare your columns and filters with the mission once more."};
+return{ok:true}}
+function run(){if(!SQL){say("err","The SQL engine is still loading, give it a second.");return}
+var q=$("ed").value.trim();if(!q){say("warn","Type a query first. Peek at a table with the preview buttons if you need ideas.");return}
+if(!/^(select|with)\b/i.test(q)){say("warn","This academy is read-only: start with SELECT. Your data stays safe.");return}
+var u;try{u=exec(q)}catch(e){say("err","SQL got confused: <code>"+esc(e.message)+"</code><br>Check spelling, commas, quotes and brackets, then try again.");return}
+$("rl").textContent="Your result ("+u.values.length+" row"+(u.values.length===1?"":"s")+")";$("res").innerHTML=table(u);
+var l=L[cur],j=judge(u,l);if(!j.ok){say("warn","🤔 "+esc(j.m));return}
+var first=done.indexOf(cur)<0;if(first){done.push(cur);save()}
+var last=cur===11;say("ok","🎉 <b>Level "+(cur+1)+" cleared!</b> "+(last?"You finished every level. You’re SQL Ops &amp; Fintech Ready!":'<button class="b run" id="nx" style="margin-left:6px">Next level →</button>'));
+var nx=$("nx");if(nx)nx.onclick=function(){go(cur+1)};nav()}
+function hint(n){var l=L[cur],h=$("hint");h.style.display="block";hs=n;
+if(n===1){h.innerHTML="<b>💡 Nudge:</b> "+esc(l.nudge);$("h2").disabled=false}
+if(n===2){h.innerHTML="<b>🧩 Syntax blueprint:</b><pre>"+esc(l.bp)+"</pre>";$("h3").disabled=false}
+if(n===3){h.innerHTML="<b>🔓 Answer:</b><pre>"+esc(l.ans)+"</pre><button class='b' id='cp' style='margin-top:6px'>Copy into editor</button>";$("cp").onclick=function(){$("ed").value=l.ans+";"}}}
+function preview(t){if(!SQL)return;var r=exec("SELECT * FROM "+t);$("rl").textContent="Preview of "+t+" ("+r.values.length+" rows)";$("res").innerHTML=table(r)}
+$("run").onclick=run;$("h1").onclick=function(){hint(1)};$("h2").onclick=function(){hint(2)};$("h3").onclick=function(){hint(3)};
+$("ed").addEventListener("keydown",function(e){if((e.ctrlKey||e.metaKey)&&e.key==="Enter"){e.preventDefault();run()}});
+document.querySelectorAll(".pv").forEach(function(b){b.onclick=function(){preview(b.dataset.t)}});
+$("reset").onclick=function(){if($("reset").dataset.s!=="1"){$("reset").dataset.s="1";$("reset").textContent="Click again to confirm reset";return}done=[];cur=0;save();$("reset").dataset.s="";$("reset").textContent="Reset my progress";go(0)};
+$("theme").onclick=function(){var r=document.documentElement,d=r.getAttribute("data-theme")==="dark"||(!r.getAttribute("data-theme")&&matchMedia("(prefers-color-scheme: dark)").matches);r.setAttribute("data-theme",d?"light":"dark")};
+function ls(src){return new Promise(function(res,rej){var s=document.createElement("script");s.src=src;s.onload=res;s.onerror=rej;document.head.appendChild(s)})}
+async function boot(){var base="https://cdnjs.cloudflare.com/ajax/libs/sql.js/1.10.3/",eng;
+try{await ls(base+"sql-wasm.js");eng=await initSqlJs({locateFile:function(f){return base+f}})}
+catch(e){try{await ls(base+"sql-asm.js");eng=await initSqlJs()}catch(e2){say("err","Couldn’t load the SQL engine. Check your internet connection and refresh.");return}}
+SQL=new eng.Database();SQL.run(SEED);SQL.exec=SQL.exec.bind(SQL)}
+load();if(cur<0||cur>11||!unlocked(cur))cur=0;go(cur);boot();
+</script>
+</body>
+</html>
